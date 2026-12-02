@@ -1,8 +1,7 @@
 {
-  "name": "next-core",
+  "name": "@review-sentiment/web",
   "type": "module",
   "version": "0.1.0",
-  "packageManager": "pnpm@9.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -10,13 +9,7 @@
     "start": "next start",
     "lint": "eslint src --max-warnings=0",
     "lint:fix": "eslint src --fix",
-    "prepare": "pnpm exec husky install",
     "check-types": "tsc --noEmit --pretty"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "eslint --fix --max-warnings=0"
-    ]
   },
   "dependencies": {
     "@mantine/charts": "^8.3.1",
@@ -43,8 +36,6 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-simple-import-sort": "^12.1.1",
-    "husky": "^9.1.7",
-    "lint-staged": "^16.1.6",
     "postcss": "^8.5.6",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",
