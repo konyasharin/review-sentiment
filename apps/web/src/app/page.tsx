@@ -1,59 +1,44 @@
-import { PredictResultItem } from '@/types';
+import type { LabeledReview } from '@review-sentiment/contracts';
 
-import { preparePredictChartData } from '@/utils';
-
-import { PredictChart, PredictTable } from '@/components';
+import { PredictTable } from '@/components';
 
 export default function Home() {
   const testData = [
     {
       id: 1,
-      text: 'test',
-      topics: ['test-topic', 'test-topic-2'],
-      sentiments: ['негативный', 'нейтральный'],
-      date: new Date(),
+      title: 'Great value',
+      content: 'Works exactly as described, battery lasts all week.',
+      sentiment: 'positive',
     },
     {
       id: 2,
-      text: 'test-1',
-      topics: ['test-topic-3', 'test-topic-4'],
-      sentiments: ['негативный', 'положительный'],
-      date: new Date(),
+      title: 'Broke fast',
+      content: 'Stopped charging after a week, support never answered.',
+      sentiment: 'negative',
     },
     {
       id: 3,
-      text: 'test-2',
-      topics: ['test-topic-3', 'test-topic-4'],
-      sentiments: ['негативный', 'положительный'],
-      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      title: 'Mixed feelings',
+      content: 'Nice design, but the sound is too quiet.',
+      sentiment: 'negative',
     },
     {
       id: 4,
-      text: 'test-3',
-      topics: ['test-topic-3', 'test-topic-4'],
-      sentiments: ['негативный', 'положительный'],
-      date: new Date(),
+      title: 'Okay for the price',
+      content: 'Cheap and does the job, packaging was damaged.',
+      sentiment: 'positive',
     },
     {
       id: 5,
-      text: 'test-3',
-      topics: ['test-topic-3', 'test-topic-4', 'test-topic-10'],
-      sentiments: ['негативный', 'положительный', 'положительный'],
-      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      title: 'Love it',
+      content: 'Second one I bought, fast delivery and solid build.',
+      sentiment: 'positive',
     },
-    {
-      id: 6,
-      text: 'test-6',
-      topics: ['test-topic-3', 'test-topic-4', 'test-topic-10'],
-      sentiments: ['негативный', 'положительный', 'положительный'],
-      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    },
-  ] as PredictResultItem[];
+  ] satisfies LabeledReview[];
 
   return (
     <div className={'flex flex-col gap-16'}>
       <PredictTable data={testData} />
-      <PredictChart data={preparePredictChartData(testData)} />
     </div>
   );
 }

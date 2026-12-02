@@ -1,10 +1,10 @@
 import { FC, ReactNode } from 'react';
 import clsx from 'clsx';
 
-interface ContainerProps {
+type ContainerProps = {
   children: ReactNode;
   className?: string;
-}
+};
 
 export const Container: FC<ContainerProps> = props => {
   return (

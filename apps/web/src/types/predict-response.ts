@@ -1,5 +1,5 @@
-import { PredictResultItem } from './predict-result-item';
+import type { LabeledReview } from '@review-sentiment/contracts';
 
-export interface PredictResponse {
-  data: PredictResultItem[];
-}
+export type PredictResponse = {
+  data: LabeledReview[];
+};

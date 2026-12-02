@@ -1,5 +1,3 @@
-import { PredictResultItem } from '@/types';
-
 import { FC } from 'react';
 import {
   Table,
@@ -8,24 +6,31 @@ import {
   TableTh,
   TableThead,
   TableTr,
+  Text,
 } from '@mantine/core';
+import type { LabeledReview } from '@review-sentiment/contracts';
 
-import { TopicsSentimentsGroup } from './topics-sentiments-group';
+import { SENTIMENT_LABELS } from '@/constants';
 
-interface PredictTableProps {
-  data: PredictResultItem[];
-}
+import { SentimentRound } from './sentiment-round';
+
+type PredictTableProps = {
+  data: LabeledReview[];
+};
 
 export const PredictTable: FC<PredictTableProps> = props => {
   const rows = props.data.map(item => (
     <TableTr key={item.id}>
       <TableTd>{item.id}</TableTd>
-      <TableTd>{item.text}</TableTd>
       <TableTd>
-        <TopicsSentimentsGroup
-          topics={item.topics}
-          sentiments={item.sentiments}
-        />
+        <Text fw={600}>{item.title}</Text>
+        <Text>{item.content}</Text>
+      </TableTd>
+      <TableTd>
+        <div className={'flex items-center gap-2'}>
+          <SentimentRound sentiment={item.sentiment} />
+          <Text>{SENTIMENT_LABELS[item.sentiment]}</Text>
+        </div>
       </TableTd>
     </TableTr>
   ));
@@ -35,8 +40,8 @@ export const PredictTable: FC<PredictTableProps> = props => {
       <TableThead>
         <TableTr>
           <TableTh>id</TableTh>
-          <TableTh>Комментарий</TableTh>
-          <TableTh>Темы и тональность</TableTh>
+          <TableTh>Отзыв</TableTh>
+          <TableTh>Тональность</TableTh>
         </TableTr>
       </TableThead>
       <TableTbody>{rows}</TableTbody>

@@ -7,7 +7,6 @@ import { Container } from '@/components';
 import { Providers } from './providers';
 
 import '@mantine/core/styles.css';
-import '@mantine/charts/styles.css';
 import './globals.css';
 
 const geistSans = Geist({
