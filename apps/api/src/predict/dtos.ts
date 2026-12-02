@@ -1,4 +1,8 @@
 import { createZodDto } from 'nestjs-zod';
-import { PredictRequestSchema } from '@review-sentiment/contracts';
+import {
+  PredictRequestSchema,
+  PredictResponseSchema,
+} from '@review-sentiment/contracts';
 
-export class PredictDto extends createZodDto(PredictRequestSchema) {}
+export class PredictRequestDto extends createZodDto(PredictRequestSchema) {}
+export class PredictResponseDto extends createZodDto(PredictResponseSchema) {}

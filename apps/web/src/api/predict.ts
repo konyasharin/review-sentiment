@@ -1,6 +1,7 @@
-import { PredictResponse } from '@/types';
-
-import type { PredictRequest } from '@review-sentiment/contracts';
+import type {
+  PredictRequest,
+  PredictResponse,
+} from '@review-sentiment/contracts';
 import { AxiosResponse } from 'axios';
 
 import { createInstance } from './create-instance';
