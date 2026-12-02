@@ -1,9 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import 'dotenv/config';
 import { VERCEL_SWAGGER_FIX_OPTIONS } from './shared/constants';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -15,25 +16,13 @@ async function bootstrap() {
   const host = process.env.HOST ?? 'http://localhost';
 
   app.setGlobalPrefix(apiPrefix);
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
 
   const config = new DocumentBuilder()
-    .setTitle('AI-event API')
+    .setTitle('Review Sentiment API')
     .setVersion('1.0')
     .build();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup(
-    swaggerPrefix,
-    app,
-    documentFactory,
-    VERCEL_SWAGGER_FIX_OPTIONS,
-  );
+  const document = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
+  SwaggerModule.setup(swaggerPrefix, app, document, VERCEL_SWAGGER_FIX_OPTIONS);
 
   await app.listen(port ?? 3000);
 
