@@ -6,3 +6,5 @@ export * from './predict-response';
 export * from './model';
 export * from './predict-stored-request';
 export * from './predict-stored-response';
+export * from './topic';
+export * from './llm-response';
