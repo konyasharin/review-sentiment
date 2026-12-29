@@ -8,9 +8,10 @@ import {
   Sentiment,
   SentimentSchema,
 } from '@review-sentiment/contracts';
+import { SentimentModel } from './sentiment-model.interface';
 
 @Injectable()
-export class DistilbertModel implements OnModuleInit {
+export class DistilbertModel implements OnModuleInit, SentimentModel {
   private classify: TextClassificationPipeline;
 
   async onModuleInit() {

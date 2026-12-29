@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PredictStoredRequestDto, PredictStoredResponseDto } from './dtos';
 import { DatabaseService } from '../database';
-import { DistilbertModel } from '../sentiment';
+import { DistilbertModel, LlmModel } from '../sentiment';
 import { Sentiment } from '@review-sentiment/contracts';
 
 @Injectable()
@@ -9,13 +9,15 @@ export class ReviewsService {
   constructor(
     private readonly db: DatabaseService,
     private readonly distilbert: DistilbertModel,
+    private readonly llm: LlmModel,
   ) {}
 
   async predictStored(
     dto: PredictStoredRequestDto,
   ): Promise<PredictStoredResponseDto> {
-    const { model } = dto;
+    const { model: modelName } = dto;
 
+    const model = modelName === 'distilbert' ? this.distilbert : this.llm;
     const reviews = await this.db.review.findMany({});
     const startTime = Date.now();
     const sentiments: Sentiment[] = [];
@@ -23,20 +25,20 @@ export class ReviewsService {
 
     for (const review of reviews) {
       const start = performance.now();
-      const [sentiment] = await this.distilbert.predict([review]);
+      const [sentiment] = await model.predict([review]);
       latencies.push(Math.round(performance.now() - start));
       sentiments.push(sentiment);
     }
 
     await this.db.$transaction(async (tx) => {
       await tx.prediction.deleteMany({
-        where: { model },
+        where: { model: modelName },
       });
       await tx.prediction.createMany({
         data: reviews.map((review, i) => {
           return {
             reviewId: review.id,
-            model,
+            model: modelName,
             sentiment: sentiments[i],
             latencyMs: latencies[i],
           };
@@ -45,7 +47,7 @@ export class ReviewsService {
     });
 
     return {
-      model,
+      model: modelName,
       count: reviews.length,
       durationMs: Date.now() - startTime,
     };

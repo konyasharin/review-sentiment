@@ -1,20 +1,25 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DistilbertModel } from '../sentiment';
+import { DistilbertModel, LlmModel, SentimentModel } from '../sentiment';
 import { LabeledReview, Sentiment } from '@review-sentiment/contracts';
 import { PredictRequestDto, PredictResponseDto } from './dtos';
 
 @Injectable()
 export class PredictService {
-  constructor(private readonly distilbert: DistilbertModel) {}
+  constructor(
+    private readonly distilbert: DistilbertModel,
+    private readonly llm: LlmModel,
+  ) {}
 
   async predict(dto: PredictRequestDto): Promise<PredictResponseDto> {
-    const { reviews } = dto;
+    const { reviews, model: modelName } = dto;
 
+    const model: SentimentModel =
+      modelName === 'distilbert' ? this.distilbert : this.llm;
     const startTime = Date.now();
     const sentiments: Sentiment[] = [];
 
     for (const review of reviews) {
-      const [sentiment] = await this.distilbert.predict([review]);
+      const [sentiment] = await model.predict([review]);
       sentiments.push(sentiment);
     }
     Logger.log(`duration: ${Date.now() - startTime}ms`);
