@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  BadGatewayException,
+  Injectable,
+  Logger,
+  OnModuleInit,
+} from '@nestjs/common';
 import { OpenRouter } from '@openrouter/sdk';
 import { SentimentModel } from './sentiment-model.interface';
 import {
@@ -10,13 +15,39 @@ import { z } from 'zod';
 
 @Injectable()
 export class LlmModel implements OnModuleInit, SentimentModel {
+  private readonly logger = new Logger(LlmModel.name);
   private client: OpenRouter;
 
   onModuleInit() {
-    this.client = new OpenRouter({ apiKey: process.env.OPENROUTER_API_KEY });
+    this.client = new OpenRouter({
+      apiKey: process.env.OPENROUTER_API_KEY,
+      timeoutMs: 30_000,
+      retryConfig: { strategy: 'none' },
+    });
   }
 
   async predict(reviews: Review[]): Promise<Sentiment[]> {
+    try {
+      return await this.ask(reviews);
+    } catch (error) {
+      this.logger.warn(
+        `Review ${reviews[0].id}: attempt 1 failed, retrying. ${String(error)}`,
+      );
+    }
+
+    try {
+      return await this.ask(reviews);
+    } catch (error) {
+      this.logger.error(
+        `Review ${reviews[0].id}: attempt 2 failed, giving up. ${String(error)}`,
+      );
+      throw new BadGatewayException(
+        'The language model did not return a valid answer, try again later',
+      );
+    }
+  }
+
+  private async ask(reviews: Review[]): Promise<Sentiment[]> {
     const testReview = reviews[0];
 
     const result = await this.client.chat.send({

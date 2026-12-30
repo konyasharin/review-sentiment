@@ -23,6 +23,7 @@ export class ReviewsService {
     const sentiments: Sentiment[] = [];
     const latencies: number[] = [];
 
+    if (modelName === 'llm') throw new Error('No LLM response');
     for (const review of reviews) {
       const start = performance.now();
       const [sentiment] = await model.predict([review]);
